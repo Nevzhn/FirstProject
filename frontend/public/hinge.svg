@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="186" viewBox="0 0 510 186">
+<defs>
+ <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#89efd2" opacity=".4"/></pattern>
+ <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".26" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <mask id="f"><rect width="510" height="186" fill="url(#fade)"/></mask>
+ <g id="link" fill="#104e48" fill-opacity=".92">
+ <path d="M-180-15 L-49-32 Q-39-33-29-40 A49 49 0 1 1-29 40 Q-39 33-49 32 L-180 15Z"/>
+ <path fill="none" d="M-148-7L-64-18Q-53-19-54-9L-54 9Q-53 19-64 18L-148 7Z"/>
+ <circle r="39"/><circle r="32"/><circle r="21"/>
+ <path d="M-9-15H9L18 0 9 15H-9L-18 0Z"/><circle r="9"/>
+ <circle cy="-26" r="2"/><circle cy="26" r="2"/><circle cx="26" r="2"/><circle cx="-26" r="2"/>
+ </g>
+</defs>
+<g mask="url(#f)"><rect width="510" height="186" fill="url(#grid)"/>
+<g fill="none" stroke="#77d4b8" stroke-width=".85">
+<g transform="translate(249 93)">
+<circle r="71" stroke-dasharray="2 4"/><circle r="88" opacity=".4"/>
+<path d="M-230 0H224M0-120V120" stroke-dasharray="9 3 2 3"/>
+<g transform="rotate(153)"><use href="#link" y="12"/><use href="#link"/></g>
+<g transform="rotate(-32)"><use href="#link" y="13"/><use href="#link" stroke="#acf8c8" stroke-width="1.25"/></g>
+<path d="M0-62A62 62 0 0 1 62 0" stroke="#cbfc97" stroke-width="3"/>
+<path d="M-116-24L-62-24 0 0 63 26H171M-9 0H9M0-9V9" stroke="#cfffa2"/>
+<g fill="#ccffa1" stroke="none"><circle cx="-116" cy="-24" r="3"/><circle cx="171" cy="26" r="3"/><circle r="2"/></g>
+</g>
+<path d="M100 46h13m-6.5-6.5v13M369 141h13m-6.5-6.5v13M116 149h13m-6.5-6.5v13M372 40h13m-6.5-6.5v13"/>
+</g></g></svg>
