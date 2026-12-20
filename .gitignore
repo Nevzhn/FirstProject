@@ -6,6 +6,7 @@
 !/demo/documents/
 /demo/documents/*
 !/demo/documents/DEMO-HINGE-01_v1.md
+!README.md
 /frontend/docs/
 /backend/data/
 /motion/benchmark_results.json
