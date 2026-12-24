@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Выбор областей · Контур</title>
+<style>
+body{font:16px/1.5 system-ui;color:#172e31;background:#f4f7f8;max-width:980px;margin:2em auto;padding:0 16px}
+canvas{display:block;max-width:100%;max-height:62vh;margin:16px 0;cursor:crosshair;touch-action:none}
+button,pre{font:inherit;background:white;border:1px solid #c1ccca;border-radius:8px;padding:10px}
+button{cursor:pointer} button[aria-pressed=true]{background:#104e48;color:white}
+pre{font:15px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<h1>Выбор областей</h1>
+<p>Выделите прямоугольник внутри подвижной детали. Затем выделите участок неподвижной опоры с заметной фактурой. Без второй области программа использует окружающий фон.</p>
+<button id="part">1 · Деталь</button> <button id="base">2 · Опора</button> <button id="reset">Сбросить</button>
+<canvas id="view"></canvas>
+<p>Команда для терминала из корня FirstProject</p>
+<pre id="result">Выберите деталь.</pre>
+<script>
+const image=new Image(), canvas=document.querySelector('#view'), ctx=canvas.getContext('2d')
+const output=document.querySelector('#result'),buttons=[document.querySelector('#part'),document.querySelector('#base')]
+const boxes=[null,null]
+let active=0, start=null
+function select(i){active=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))}
+buttons.forEach((b,i)=>b.onclick=()=>select(i))
+function render(){
+ ctx.drawImage(image,0,0)
+ boxes.forEach((r,i)=>{
+   if(!r)return
+   ctx.strokeStyle=i?'#ffbf35':'#18ffb2';ctx.lineWidth=Math.max(2,image.width/360);ctx.strokeRect(...r)
+ })
+ const [a,b]=boxes
+ if(!a){output.textContent='Выберите деталь.';return}
+ if(boxes.some(r=>r&&Math.min(r[2],r[3])<12)){output.textContent='Увеличьте область до 12 × 12 пикселей или больше.';return}
+ if(b&&a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]){
+   output.textContent='Области пересекаются. Выберите другой участок.';return
+ }
+ output.textContent=COMMAND_PREFIX+' --target '+a.join(' ')+(b?' --reference '+b.join(' '):'')
+}
+function point(e){
+ const r=canvas.getBoundingClientRect()
+ return [Math.round(image.width*Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))),
+         Math.round(image.height*Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))]
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);start=point(e)}
+canvas.onpointermove=e=>{
+ if(!start)return
+ const [x,y]=point(e),[a,b]=start
+ boxes[active]=[Math.min(a,x),Math.min(b,y),Math.abs(x-a),Math.abs(y-b)]
+ render()
+}
+canvas.onpointerup=e=>{canvas.onpointermove(e);start=null;if(boxes[0]&&Math.min(...boxes[0].slice(2))>=12)select(1)}
+canvas.onpointercancel=()=>{start=null}
+document.querySelector('#reset').onclick=()=>{boxes.fill(null);select(0);render()}
+image.onload=()=>{canvas.width=image.width;canvas.height=image.height;select(0);render()}
+image.src='data:image/png;base64,IMAGE_DATA'
+</script></html>

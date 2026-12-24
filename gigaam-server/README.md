@@ -39,7 +39,7 @@ curl -X POST http://localhost:8001/transcribe -F 'file=@audio/test.wav'
 - Dockerfile закрепляет GigaAM на commit `323ca6982c2238f9a7dd728e769dce09e1bcb908`. Источники: [long-form API](https://github.com/salute-developers/GigaAM/blob/323ca6982c2238f9a7dd728e769dce09e1bcb908/gigaam/model.py), [VAD](https://github.com/salute-developers/GigaAM/blob/323ca6982c2238f9a7dd728e769dce09e1bcb908/gigaam/vad_utils.py).
 - Сервис предназначен для доверенной локальной сети: аутентификации и TLS пока нет.
 
-В `backend/.env` замените `model-server` на адрес компьютера с моделями. Backend использует `GIGAAM_URL=http://model-server:8001` и `GIGAAM_TIMEOUT_SECONDS=1800` (тайм-аут ожидания ответа). При сетевом сбое повторяется весь запрос, частичный результат не сохраняется. HTTP-тайм-аут не отменяет вычисление, уже запущенное на сервере.
+В `.env` замените `model-server` на адрес компьютера с моделями. Backend использует `GIGAAM_URL=http://model-server:8001` и `GIGAAM_TIMEOUT_SECONDS=1800` (тайм-аут ожидания ответа). При сетевом сбое повторяется весь запрос, частичный результат не сохраняется. HTTP-тайм-аут не отменяет вычисление, уже запущенное на сервере.
 
 ## Отметки слов
 

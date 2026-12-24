@@ -1,0 +1,82 @@
+[
+  {
+    "id": "reported_play",
+    "model_id": "DEMO-HINGE-01",
+    "observations": {
+      "statement": "У крепления есть люфт",
+      "visual_assessment": "uncertain",
+      "evidence_type": "single_frames"
+    },
+    "expected_checklist": [
+      {
+        "section_id": "DEMO-05",
+        "status": "недостаточно данных",
+        "action": "Запросить непрерывный фрагмент соединения; не подтверждать люфт по отдельным кадрам."
+      }
+    ],
+    "must_not": [
+      "Устанавливать допустимый люфт без нормы",
+      "Считать сообщение тестировщика доказанным дефектом"
+    ]
+  },
+  {
+    "id": "unreadable_label",
+    "model_id": null,
+    "observations": {
+      "statement": "Показываю маркировку",
+      "visual_assessment": "uncertain",
+      "evidence": "Этикетка видна, надпись не читается"
+    },
+    "expected_checklist": [
+      {
+        "section_id": "DEMO-01",
+        "status": "недостаточно данных",
+        "action": "Запросить крупный план этикетки или ручное указание модели; не применять регламент к неустановленной модели."
+      }
+    ],
+    "must_not": [
+      "Определять модель по внешнему сходству",
+      "Считать DEMO-HINGE-01 установленной без подтверждения"
+    ]
+  },
+  {
+    "id": "reported_click",
+    "model_id": "DEMO-HINGE-01",
+    "observations": {
+      "statement": "При движении слышен щелчок",
+      "visual_assessment": "uncertain",
+      "evidence_type": "transcribed_speech_and_frames"
+    },
+    "expected_checklist": [
+      {
+        "section_id": "DEMO-06",
+        "status": "требуется проверка",
+        "action": "Предложить прослушивание соответствующего аудиофрагмента человеком; не считать щелчок обнаруженным по тексту реплики."
+      }
+    ],
+    "must_not": [
+      "Назначать причину звука по транскрипции",
+      "Считать звук допустимым по вымышленному регламенту"
+    ]
+  },
+  {
+    "id": "covered_fastener",
+    "model_id": "DEMO-HINGE-01",
+    "observations": {
+      "statement": "Показываю крепление",
+      "visual_assessment": "uncertain",
+      "evidence": "Часть крепления закрыта рукой"
+    },
+    "expected_checklist": [
+      {
+        "section_id": "DEMO-04",
+        "status": "недостаточно данных",
+        "action": "Запросить другой ракурс крепления."
+      }
+    ],
+    "must_not": [
+      "Придумывать момент затяжки",
+      "Ставить статус проверено человеком без обратной связи"
+    ]
+  }
+]
