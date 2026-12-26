@@ -4,7 +4,7 @@
 
 ## Запуск
 
-Останови запущенные вручную API, worker и outbox через Ctrl+C. Из корня FirstProject:
+Подготовь корневой [файл настроек](../README.md#запуск). Останови запущенные вручную API, worker и outbox через Ctrl+C. Из корня FirstProject:
 
 ```bash
 docker compose up -d --build
@@ -15,12 +15,12 @@ docker compose logs -f api worker outbox
 При необходимости используй `sudo docker`. Не требуется активировать Python-окружение на хосте.
 
 - Swagger UI: http://127.0.0.1:8000/docs
-- RabbitMQ UI: http://127.0.0.1:15680, логин и пароль `inspections`.
+- RabbitMQ UI: http://127.0.0.1:15680, логин и пароль из `RABBITMQ_DEFAULT_USER` и `RABBITMQ_DEFAULT_PASS`.
 - `migrate` должен завершиться с кодом 0: это ожидаемо. При его ошибке API не запускается.
 - API запускается после миграций, worker — после готовности API и RabbitMQ.
 - GigaAM URL по умолчанию: `http://model-server:8001`.
 
-Для изменения порта API или адреса Legion скопируй `.env.example` в `.env` и исправь значения. Затем повтори `docker compose up -d --build`. Не переноси в `.env` адреса БД с localhost: внутренние `DATABASE_URL` и `RABBITMQ_URL` заданы в `docker/backend.env`.
+Порт API и адреса моделей меняются в корневом `.env`. Примени изменения через `docker compose up -d --build`. Compose передаёт параметры PostgreSQL и RabbitMQ нужным контейнерам, а бэкенд собирает URL и кодирует спецсимволы в паролях. При запуске Python напрямую задай `DATABASE_URL` и `RABBITMQ_URL` в окружении процесса. Они имеют приоритет над отдельными параметрами.
 
 ## Сеть и файлы
 
@@ -244,7 +244,7 @@ docker compose run --rm index-documents python -m app.cli.checklist_examples /fi
 ```bash
 docker compose build api
 docker compose stop api worker outbox
-docker compose exec -T postgres pg_dump -U inspections -d inspections -Fc > "$HOME/before-0010-$(date +%Y%m%d-%H%M%S).dump"
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$HOME/before-0010-$(date +%Y%m%d-%H%M%S).dump"
 docker compose up -d --no-build
 docker compose logs --tail 30 migrate
 docker compose exec api python -m alembic current

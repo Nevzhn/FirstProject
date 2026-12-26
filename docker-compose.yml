@@ -1,19 +1,54 @@
 name: backend
 
+x-postgres: &postgres
+  POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+  POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+x-rabbitmq: &rabbitmq
+  RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in .env}
+  RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in .env}
+
 x-backend: &backend
   image: inspections-backend:dev
   build:
     context: ./backend
-    dockerfile: ../docker/backend.Dockerfile
+    dockerfile: docker/Dockerfile
     # Build uses the Ubuntu host network; runtime services keep the Compose network.
     network: host
-  env_file: ./docker/backend.env
+
+x-app: &app
+  DATA_DIR: /app/data
+  QDRANT_URL: http://qdrant:6333
+  DOCUMENT_COLLECTION: demo_regulations_e5_small_v1
+  EMBEDDING_CACHE_DIR: /embedding-cache
+  HF_HUB_DISABLE_XET: "1"
+  GIGAAM_URL: ${GIGAAM_URL:-http://model-server:8001}
+  GIGAAM_TIMEOUT_SECONDS: ${GIGAAM_TIMEOUT_SECONDS:-1800}
+  QWEN_URL: ${QWEN_URL:-http://model-server:8002}
+  QWEN_MODEL: ${QWEN_MODEL:-qwen-vl}
+  QWEN_TIMEOUT_SECONDS: ${QWEN_TIMEOUT_SECONDS:-180}
+  QWEN_MAX_TOKENS: ${QWEN_MAX_TOKENS:-512}
+  QWEN_RETRY_MAX_TOKENS: ${QWEN_RETRY_MAX_TOKENS:-1024}
+  FRAME_WINDOW_SECONDS: ${FRAME_WINDOW_SECONDS:-3}
+  FRAME_MAX_COUNT: ${FRAME_MAX_COUNT:-120}
+  FRAME_KEYWORDS: ${FRAME_KEYWORDS:-люфт,люфта,щелчок,щелчки,крепление,крепления,винт,винты,трещина,трещины,логотип,клавиатура,клавиатуру}
+
+x-database: &database
+  <<: *postgres
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+
+x-messaging: &messaging
+  <<: *rabbitmq
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
 
 services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: ../docker/frontend.Dockerfile
+      dockerfile: docker/Dockerfile
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
     depends_on:
@@ -23,25 +58,20 @@ services:
 
   postgres:
     image: postgres:17
-    environment:
-      POSTGRES_DB: inspections
-      POSTGRES_USER: inspections
-      POSTGRES_PASSWORD: inspections
+    environment: *postgres
     ports:
       - '127.0.0.1:55432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U inspections -d inspections']
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 3s
       timeout: 3s
       retries: 20
 
   rabbitmq:
     image: rabbitmq:4-management
-    environment:
-      RABBITMQ_DEFAULT_USER: inspections
-      RABBITMQ_DEFAULT_PASS: inspections
+    environment: *rabbitmq
     ports:
       - '127.0.0.1:56730:5672'
       - '127.0.0.1:15680:15672'
@@ -63,6 +93,7 @@ services:
 
   download-embeddings:
     <<: *backend
+    environment: *app
     profiles: ['tools']
     network_mode: host
     command: ['python', '-m', 'app.cli.download_embeddings']
@@ -72,6 +103,7 @@ services:
 
   index-documents:
     <<: *backend
+    environment: *app
     profiles: ['tools']
     command: ['python', '-m', 'app.cli.index_documents', '/data/documents/DEMO-HINGE-01_v1.md']
     volumes:
@@ -84,6 +116,7 @@ services:
 
   migrate:
     <<: *backend
+    environment: *database
     command: ['python', '-m', 'alembic', 'upgrade', 'head']
     depends_on:
       postgres:
@@ -92,6 +125,8 @@ services:
 
   api:
     <<: *backend
+    environment:
+      <<: [*app, *database]
     ports:
       - '127.0.0.1:${API_PORT:-8000}:8000'
     volumes:
@@ -110,6 +145,8 @@ services:
 
   outbox:
     <<: *backend
+    environment:
+      <<: [*database, *messaging]
     command: ['python', '-m', 'app.workers.outbox']
     depends_on:
       migrate:
@@ -120,6 +157,8 @@ services:
 
   worker:
     <<: *backend
+    environment:
+      <<: [*app, *database, *messaging]
     command: ['python', '-m', 'app.workers.worker']
     volumes:
       - ./backend/data:/app/data

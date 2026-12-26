@@ -1,9 +1,21 @@
 import os
 from pathlib import Path
+from urllib.parse import quote
+
+from sqlalchemy.engine import URL
 
 
 def get_database_url() -> str:
-    return os.getenv("DATABASE_URL", "postgresql+psycopg://inspections:inspections@localhost:55432/inspections")
+    if url := os.getenv('DATABASE_URL'):
+        return url
+    return URL.create(
+        'postgresql+psycopg',
+        username=os.getenv('POSTGRES_USER'),
+        password=os.getenv('POSTGRES_PASSWORD'),
+        host=os.getenv('POSTGRES_HOST', 'localhost'),
+        port=int(os.getenv('POSTGRES_PORT', '55432')),
+        database=os.getenv('POSTGRES_DB', 'inspections'),
+    ).render_as_string(hide_password=False)
 
 
 def get_data_dir() -> Path:
@@ -14,7 +26,13 @@ MAX_UPLOAD_BYTES = 500 * 1024 * 1024
 
 
 def get_rabbitmq_url() -> str:
-    return os.getenv('RABBITMQ_URL', 'amqp://inspections:inspections@localhost:56730/%2F')
+    if url := os.getenv('RABBITMQ_URL'):
+        return url
+    user = quote(os.environ['RABBITMQ_DEFAULT_USER'], safe='')
+    password = quote(os.environ['RABBITMQ_DEFAULT_PASS'], safe='')
+    host = os.getenv('RABBITMQ_HOST', 'localhost')
+    port = os.getenv('RABBITMQ_PORT', '56730')
+    return f'amqp://{user}:{password}@{host}:{port}/%2F'
 
 
 def get_gigaam_url() -> str | None:
